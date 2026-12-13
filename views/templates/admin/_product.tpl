@@ -30,7 +30,7 @@
         </div>
       {else}
         <div class="fba-product-name fba-danger">{l s='Aucun produit trouvé' mod='fbastockimport'}</div>
-        <div class="fba-product-meta">{l s='Recherche le produit correspondant ou ignore ce SKU.' mod='fbastockimport'}</div>
+        <div class="fba-product-meta">{l s='Recherchez le produit correspondant ou ignorez ce SKU.' mod='fbastockimport'}</div>
       {/if}
     </div>
   </div>

@@ -179,7 +179,7 @@
           sku = newSku.value.trim();
         }
         if (!sku) {
-          window.alert('Saisis d\'abord le SKU Amazon.');
+          window.alert('Saisissez d\'abord le SKU Amazon.');
           return;
         }
         params.sku = sku;
@@ -197,7 +197,7 @@
         renderProduct(row, res);
         closePicker(row);
       }).catch(function () {
-        window.alert('La sauvegarde a échoué, recharge la page et réessaie.');
+        window.alert('La sauvegarde a échoué, rechargez la page et réessayez.');
       });
     }
 

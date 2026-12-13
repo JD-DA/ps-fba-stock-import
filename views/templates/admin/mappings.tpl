@@ -4,7 +4,7 @@
       <div class="fba-kicker">{l s='Correspondances mémorisées' mod='fbastockimport'}</div>
       <div class="fba-title-ref">{l s='Associations SKU' mod='fbastockimport'} <span class="fba-count">{$fba_maps|@count}</span></div>
       <div class="fba-subtitle">
-        {l s='Quand un SKU Amazon ne correspond à aucune référence PrestaShop, l\'association choisie est mémorisée ici et réutilisée aux imports suivants. Tu peux la changer (par exemple si le produit n\'est plus disponible), la passer en « ignoré » ou la supprimer.' mod='fbastockimport'}
+        {l s='Quand un SKU Amazon ne correspond à aucune référence PrestaShop, l\'association choisie est mémorisée ici et réutilisée aux imports suivants. Vous pouvez la changer (par exemple si le produit n\'est plus disponible), la passer en « ignoré » ou la supprimer.' mod='fbastockimport'}
       </div>
     </div>
     <form method="get" action="index.php" class="fba-search-form">
@@ -32,7 +32,7 @@
           <input type="text" class="form-control js-fba-new-sku" placeholder="{l s='Nouveau SKU…' mod='fbastockimport'}">
         </td>
         <td class="fba-product-cell" colspan="4">
-          <div class="fba-product-display"><div class="fba-product-meta">{l s='Saisis un SKU, puis choisis le produit correspondant ou ignore-le.' mod='fbastockimport'}</div></div>
+          <div class="fba-product-display"><div class="fba-product-meta">{l s='Saisissez un SKU, puis choisissez le produit correspondant ou ignorez-le.' mod='fbastockimport'}</div></div>
           {include file="./_picker.tpl"}
         </td>
       </tr>

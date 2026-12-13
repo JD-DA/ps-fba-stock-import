@@ -4,7 +4,7 @@
       <div class="fba-kicker">{l s='Nouvel import' mod='fbastockimport'}</div>
       <div class="fba-title-ref">{l s='Importer un fichier d\'expédition FBA' mod='fbastockimport'}</div>
       <div class="fba-subtitle">
-        {l s='Envoie le fichier CSV ou TSV téléchargé depuis Seller Central (Envoyer à Amazon). Tu pourras vérifier les associations et les quantités avant que le stock soit modifié.' mod='fbastockimport'}
+        {l s='Envoyez le fichier CSV ou TSV téléchargé depuis Seller Central (Envoyer à Amazon). Vous pourrez vérifier les associations et les quantités avant que le stock soit modifié.' mod='fbastockimport'}
       </div>
     </div>
   </div>

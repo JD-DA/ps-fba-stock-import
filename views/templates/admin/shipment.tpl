@@ -54,7 +54,7 @@
   {if $fba_is_draft}
     <p class="fba-help">
       <i class="icon-info-circle"></i>
-      {l s='Vérifie les associations et les quantités, puis valide : chaque ligne sera enregistrée comme mouvement de stock « Envoi Amazon FBA » rattaché à cette expédition.' mod='fbastockimport'}
+      {l s='Vérifiez les associations et les quantités, puis validez : chaque ligne sera enregistrée comme mouvement de stock « Envoi Amazon FBA » rattaché à cette expédition.' mod='fbastockimport'}
     </p>
   {/if}
 

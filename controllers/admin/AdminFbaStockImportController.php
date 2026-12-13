@@ -122,7 +122,7 @@ class AdminFbaStockImportController extends ModuleAdminController
         $file = isset($_FILES['fba_file']) ? $_FILES['fba_file'] : null;
 
         if (!$file || !isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
-            $this->errors[] = $this->t('Choisis un fichier d\'expédition à importer.');
+            $this->errors[] = $this->t('Choisissez un fichier d\'expédition à importer.');
 
             return;
         }
@@ -138,7 +138,7 @@ class AdminFbaStockImportController extends ModuleAdminController
         }
         $ext = Tools::strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         if (!in_array($ext, array('csv', 'tsv', 'txt'), true)) {
-            $this->errors[] = $this->t('Format non pris en charge : envoie le fichier CSV ou TSV fourni par Amazon.');
+            $this->errors[] = $this->t('Format non pris en charge : envoyez le fichier CSV ou TSV fourni par Amazon.');
 
             return;
         }
@@ -193,7 +193,7 @@ class AdminFbaStockImportController extends ModuleAdminController
                 continue;
             }
             if (!$this->matcher->productExists((int) $line['id_product'], (int) $line['id_product_attribute'])) {
-                $this->errors[] = sprintf($this->t('Le SKU %s n\'est associé à aucun produit : associe-le ou ignore-le.'), $line['sku']);
+                $this->errors[] = sprintf($this->t('Le SKU %s n\'est associé à aucun produit : associez-le ou ignorez-le.'), $line['sku']);
             }
             $raw = isset($deltas[$line['id_fbastock_shipment_line']]) ? trim((string) $deltas[$line['id_fbastock_shipment_line']]) : '';
             if (!preg_match('/^-?\d+$/', $raw)) {
