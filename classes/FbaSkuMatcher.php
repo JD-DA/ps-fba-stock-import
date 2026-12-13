@@ -136,13 +136,55 @@ class FbaSkuMatcher
             ? Db::getInstance()->getValue("SELECT reference FROM `{$p}product_attribute` WHERE id_product_attribute = " . (int) $idProductAttribute)
             : Db::getInstance()->getValue("SELECT reference FROM `{$p}product` WHERE id_product = " . (int) $idProduct);
 
+        // « Nom : Couleur - Blanc, Taille - S » => nom + déclinaison sur deux lignes.
+        $fullName = (string) Product::getProductName((int) $idProduct, (int) $idProductAttribute ?: null, (int) $idLang);
+        $name = $fullName;
+        $variant = '';
+        if ($idProductAttribute && strpos($fullName, ' : ') !== false) {
+            list($name, $variant) = explode(' : ', $fullName, 2);
+        }
+
         return array(
             'id_product' => (int) $idProduct,
             'id_product_attribute' => (int) $idProductAttribute,
-            'name' => Product::getProductName((int) $idProduct, (int) $idProductAttribute ?: null, (int) $idLang),
+            'name' => $name,
+            'variant' => $variant,
+            'full_name' => $fullName,
             'reference' => (string) $reference,
+            'image' => $this->imageUrl((int) $idProduct, (int) $idProductAttribute, (int) $idLang),
             'quantity' => (int) StockAvailable::getQuantityAvailableByProduct((int) $idProduct, (int) $idProductAttribute, (int) $idShop),
         );
+    }
+
+    /**
+     * Vignette : image de la déclinaison si elle en a une, sinon image de couverture du produit.
+     */
+    public function imageUrl($idProduct, $idProductAttribute, $idLang)
+    {
+        $p = _DB_PREFIX_;
+        $idImage = 0;
+        if ($idProductAttribute) {
+            $idImage = (int) Db::getInstance()->getValue(
+                "SELECT pai.id_image FROM `{$p}product_attribute_image` pai
+                 INNER JOIN `{$p}image` i ON i.id_image = pai.id_image
+                 WHERE pai.id_product_attribute = " . (int) $idProductAttribute . '
+                 ORDER BY i.position'
+            );
+        }
+        if (!$idImage) {
+            $cover = Image::getCover((int) $idProduct);
+            $idImage = $cover ? (int) $cover['id_image'] : 0;
+        }
+        if (!$idImage) {
+            return '';
+        }
+        $rewrite = (string) Db::getInstance()->getValue(
+            "SELECT link_rewrite FROM `{$p}product_lang` WHERE id_product = " . (int) $idProduct
+            . ' AND id_lang = ' . (int) $idLang
+        );
+        $type = method_exists('ImageType', 'getFormattedName') ? ImageType::getFormattedName('small') : 'small_default';
+
+        return Context::getContext()->link->getImageLink($rewrite ?: 'product', (int) $idProduct . '-' . $idImage, $type);
     }
 
     /**

@@ -86,17 +86,48 @@
       refreshDelta(widget);
       input.addEventListener('input', function () {
         refreshDelta(widget);
+        refreshUnresolved();
       });
     });
 
-    /* ---------- Nombre de SKU restant à associer ---------- */
+    /* ---------- Récapitulatif et SKU restant à associer ---------- */
+
+    function setText(selector, value) {
+      var el = document.querySelector(selector);
+      if (el) {
+        el.textContent = value;
+      }
+    }
 
     function refreshUnresolved() {
       var btn = document.querySelector('.js-fba-validate');
       if (!btn) {
         return;
       }
-      var count = document.querySelectorAll('.fba-shipment-form .fba-line.fba-unresolved').length;
+      var lines = document.querySelectorAll('.fba-shipment-form .fba-line');
+      var count = 0, matched = 0, ignoredCount = 0, units = 0;
+      lines.forEach(function (l) {
+        if (l.classList.contains('fba-unresolved')) {
+          count++;
+        } else if (l.classList.contains('fba-ignored')) {
+          ignoredCount++;
+        } else {
+          matched++;
+          var inp = l.querySelector('.fba-delta-input');
+          var v = inp ? parseInt(inp.value, 10) : 0;
+          if (!isNaN(v)) {
+            units -= v;
+          }
+        }
+      });
+      setText('.js-fba-stat-unresolved', count);
+      setText('.js-fba-stat-matched', matched);
+      setText('.js-fba-stat-ignored', ignoredCount);
+      setText('.js-fba-stat-units', units);
+      var box = document.querySelector('.js-fba-stat-unresolved-box');
+      if (box) {
+        box.classList.toggle('fba-stat-alert', count > 0);
+      }
       btn.disabled = count > 0;
       var msg = document.querySelector('.fba-unresolved-msg');
       if (msg) {
@@ -107,23 +138,22 @@
 
     /* ---------- Affichage du produit après modification ---------- */
 
-    function renderProduct(row, product, ignored) {
+    function renderProduct(row, res) {
+      var ignored = !!res.ignored;
+      var product = res.product;
       var display = row.querySelector('.fba-product-display');
-      if (ignored) {
-        display.innerHTML = '<span class="label label-default">Ignoré</span> '
-          + '<span class="text-muted">Ce SKU ne modifie pas le stock.</span>';
-      } else {
-        display.innerHTML = escapeHtml(product.name)
-          + '<br><small class="text-muted">Réf. ' + escapeHtml(product.reference || '—') + '</small> '
-          + '<span class="label label-info">choisi à la main</span>';
+      if (res.html) {
+        var tmp = document.createElement('div');
+        tmp.innerHTML = res.html;
+        display.parentNode.replaceChild(tmp.firstElementChild, display);
       }
-      row.classList.toggle('fba-ignored', !!ignored);
+      row.classList.toggle('fba-ignored', ignored);
       row.classList.remove('fba-unresolved');
 
       var widget = row.querySelector('.fba-delta');
       if (widget) {
         var input = widget.querySelector('.fba-delta-input');
-        input.disabled = !!ignored;
+        input.disabled = ignored;
         var initial = ignored ? '' : product.quantity;
         widget.setAttribute('data-initial-quantity', initial);
         widget.querySelector('.initial-quantity').textContent = ignored ? '–' : initial;
@@ -164,7 +194,7 @@
           window.location.reload();
           return;
         }
-        renderProduct(row, res.product, res.ignored);
+        renderProduct(row, res);
         closePicker(row);
       }).catch(function () {
         window.alert('La sauvegarde a échoué, recharge la page et réessaie.');
@@ -238,15 +268,21 @@
         }
         request('searchProducts', { q: q }).then(function (res) {
           if (!res.results || !res.results.length) {
-            results.innerHTML = '<div class="list-group-item text-muted">Aucun produit trouvé pour « '
+            results.innerHTML = '<div class="fba-results-empty">Aucun produit trouvé pour « '
               + escapeHtml(q) + ' ».</div>';
             return;
           }
           results.innerHTML = res.results.map(function (p) {
-            return '<a href="#" class="list-group-item js-fba-result" data-id-product="' + p.id_product
+            var thumb = p.image
+              ? '<img src="' + escapeHtml(p.image) + '" alt="">'
+              : '<span class="fba-thumb-empty"><i class="icon-picture"></i></span>';
+            return '<a href="#" class="fba-result js-fba-result" data-id-product="' + p.id_product
               + '" data-id-product-attribute="' + p.id_product_attribute + '">'
-              + '<span class="badge">' + escapeHtml(p.quantity) + ' en stock</span>'
-              + escapeHtml(p.name) + '<br><small class="text-muted">Réf. ' + escapeHtml(p.reference || '—') + '</small></a>';
+              + '<span class="fba-thumb">' + thumb + '</span>'
+              + '<span class="fba-result-info"><span class="fba-product-name">' + escapeHtml(p.name) + '</span>'
+              + (p.variant ? '<span class="fba-product-variant" style="display:block">' + escapeHtml(p.variant) + '</span>' : '')
+              + '<span class="fba-ref">' + escapeHtml(p.reference || '—') + '</span></span>'
+              + '<span class="fba-result-stock"><strong>' + escapeHtml(p.quantity) + '</strong>en stock</span></a>';
           }).join('');
         });
       }, 250);
@@ -259,6 +295,25 @@
         e.preventDefault();
       }
     });
+
+    /* ---------- Zone de dépôt du fichier ---------- */
+
+    var dropzone = document.querySelector('.fba-dropzone');
+    if (dropzone) {
+      var fileInput = dropzone.querySelector('input[type=file]');
+      var nameEl = dropzone.querySelector('.js-fba-file-name');
+      fileInput.addEventListener('change', function () {
+        if (fileInput.files.length) {
+          nameEl.textContent = fileInput.files[0].name;
+        }
+      });
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        dropzone.addEventListener(ev, function () { dropzone.classList.add('fba-dragover'); });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        dropzone.addEventListener(ev, function () { dropzone.classList.remove('fba-dragover'); });
+      });
+    }
 
     refreshUnresolved();
   });

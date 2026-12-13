@@ -1,58 +1,311 @@
-/* Expéditions FBA — reprend l'apparence du widget de quantité des fiches produit PrestaShop 8 */
+/*
+ * Expéditions FBA
+ * Palette et widget de quantité repris du back-office PrestaShop 8.
+ */
 
-.fba-nav { margin-bottom: 15px; }
+#fba-app { display: none; }
 
-.fba-lines td { vertical-align: top !important; }
-.fba-lines .fba-col-sku { max-width: 320px; }
-.fba-lines .fba-title { font-size: 12px; color: #6c868e; margin-top: 3px; }
-.fba-lines .fba-col-stock { width: 240px; }
+.fba-nav { margin-bottom: 16px; }
 
-.fba-line.fba-unresolved { background: #fff5f5; }
-.fba-line.fba-unresolved td:first-child { box-shadow: inset 3px 0 0 #e08f95; }
-.fba-line.fba-ignored td { opacity: .6; }
-.fba-line.fba-ignored .fba-product-cell { opacity: 1; }
+/* ---------- Panneau ---------- */
+.fba-panel.panel { padding: 24px 24px 8px; border-radius: 6px; }
+.fba-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+.fba-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #6c868e;
+  margin-bottom: 4px;
+}
+.fba-title-ref, .panel .fba-title-ref {
+  font-size: 22px;
+  font-weight: 600;
+  color: #363a41;
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: inherit;
+}
+.fba-subtitle { font-size: 13px; color: #6c868e; max-width: 780px; }
+.fba-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6c868e;
+  background: #eff1f2;
+  border-radius: 10px;
+  padding: 1px 9px;
+}
+.fba-dates { font-size: 13px; color: #363a41; text-align: right; line-height: 1.7; white-space: nowrap; }
+.fba-dates span { color: #6c868e; margin-right: 4px; }
 
-.fba-product-display { margin-bottom: 6px; }
-.fba-picker-actions .btn { margin-right: 4px; }
-.fba-picker { margin-top: 6px; position: relative; }
-.fba-results { position: absolute; z-index: 20; left: 0; right: 0; max-height: 320px; overflow-y: auto; margin: 2px 0 0; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
-.fba-results .list-group-item { font-size: 12px; }
+/* ---------- Récapitulatif ---------- */
+.fba-stats { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.fba-stat {
+  flex: 1 1 120px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  padding: 12px 16px;
+}
+.fba-stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: #363a41;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.fba-stat-value small { font-size: 14px; font-weight: 400; color: #6c868e; }
+.fba-stat-label { font-size: 12px; color: #6c868e; }
+.fba-stat-main { flex: 2 1 220px; background: #e8f7fa; border-color: #bfe8f1; }
+.fba-stat-main .fba-stat-value { color: #1a8ca6; }
+.fba-stat-alert { background: #fdeceb; border-color: #f5c2bd; }
+.fba-stat-alert .fba-stat-value { color: #c0392b; }
 
-/* Widget « stock actuel → stock après » */
+.fba-help { font-size: 13px; color: #4a5a60; background: #f8f9fa; border-left: 3px solid #25b9d7; padding: 10px 14px; border-radius: 0 4px 4px 0; margin-bottom: 18px; }
+.fba-help i { color: #25b9d7; margin-right: 6px; }
+
+/* ---------- Tableau ---------- */
+.fba-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 16px; }
+.fba-table thead th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #6c868e;
+  padding: 0 14px 10px;
+  border-bottom: 2px solid #e9ecef;
+  text-align: left;
+  white-space: nowrap;
+}
+.fba-table tbody td {
+  padding: 14px;
+  border-bottom: 1px solid #eef0f1;
+  vertical-align: middle;
+}
+.fba-table tbody tr:hover td { background: #fbfcfc; }
+.fba-table .fba-col-qty { text-align: right; width: 90px; }
+.fba-table .fba-col-stock { width: 250px; }
+.fba-table .fba-col-mvt { width: 100px; }
+.fba-table .fba-col-amazon { width: 32%; }
+.fba-table .fba-col-sku-only { width: 220px; }
+.fba-table .fba-col-date { width: 150px; }
+.fba-table td.fba-col-date { font-size: 12px; }
+.fba-table .fba-col-actions { width: 110px; text-align: right; }
+.fba-empty { text-align: center; color: #6c868e; padding: 30px !important; }
+
+.fba-line.fba-unresolved td { background: #fff8f7; }
+.fba-line.fba-unresolved td:first-child { box-shadow: inset 3px 0 0 #f54c3e; }
+.fba-line.fba-ignored .fba-col-amazon,
+.fba-line.fba-ignored .fba-col-qty { opacity: .5; }
+
+/* ---------- Produit PrestaShop ---------- */
+.fba-product { display: flex; align-items: center; gap: 14px; }
+.fba-thumb {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fba-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.fba-thumb-empty { color: #bbcdd2; font-size: 20px; }
+.fba-thumb-missing { color: #f54c3e; }
+.fba-product-info { min-width: 0; }
+.fba-product-name { font-size: 14px; font-weight: 600; color: #363a41; line-height: 1.3; }
+.fba-product-name a { color: #363a41; }
+.fba-product-name a:hover { color: #25b9d7; text-decoration: none; }
+.fba-product-variant { font-size: 13px; color: #4a5a60; margin-top: 1px; }
+.fba-product-meta { font-size: 12px; color: #6c868e; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fba-muted { color: #8a9ba1 !important; }
+.fba-danger { color: #c0392b !important; }
+
+.fba-ref {
+  font-family: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  color: #4a5a60;
+  background: #eff1f2;
+  border-radius: 3px;
+  padding: 1px 6px;
+}
+
+.fba-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  border-radius: 10px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.fba-title-ref .fba-pill { font-size: 12px; padding: 1px 10px; }
+.fba-pill-success { background: #e6f6ea; color: #2e7d32; }
+.fba-pill-info { background: #e3f4f8; color: #1a8ca6; }
+.fba-pill-warning { background: #fff3e0; color: #b26a00; }
+.fba-pill-danger { background: #fdeceb; color: #c0392b; }
+
+/* ---------- Article Amazon ---------- */
+.fba-sku {
+  font-family: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: #363a41;
+}
+.fba-amazon-title {
+  font-size: 12px;
+  color: #6c868e;
+  margin-top: 3px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fba-amazon-ids { font-size: 11px; color: #8a9ba1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.fba-amazon-ids span + span::before { content: "·"; margin: 0 6px; }
+
+/* ---------- Quantité expédiée ---------- */
+.fba-qty { font-size: 20px; font-weight: 600; color: #363a41; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fba-qty-sm { font-size: 16px; }
+.fba-qty-label { font-size: 11px; color: #8a9ba1; }
+
+/* ---------- Actions et recherche ---------- */
+.fba-picker-actions { margin: 8px 0 0 70px; display: flex; gap: 14px; }
+.fba-maps .fba-new-map .fba-picker-actions { margin-left: 0; }
+.fba-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  color: #25b9d7;
+  cursor: pointer;
+}
+.fba-link:hover { color: #1a8ca6; text-decoration: underline; }
+.fba-link-danger { color: #c0392b; }
+.fba-link-danger:hover { color: #96281b; }
+
+.fba-picker { margin: 8px 0 0 70px; position: relative; max-width: 460px; }
+.fba-maps .fba-new-map .fba-picker { margin-left: 0; }
+.fba-picker[hidden] { display: none; }
+.fba-results {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  max-height: 340px;
+  overflow-y: auto;
+  margin-top: 4px;
+  background: #fff;
+  border: 1px solid #dfe3e6;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+}
+.fba-results:empty { display: none; }
+.fba-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #f1f3f4;
+  color: #363a41;
+}
+.fba-result:last-child { border-bottom: 0; }
+.fba-result:hover { background: #f4fbfd; text-decoration: none; color: #363a41; }
+.fba-result .fba-thumb { flex-basis: 40px; width: 40px; height: 40px; }
+.fba-result-info { flex: 1; min-width: 0; font-size: 13px; }
+.fba-result-info .fba-product-variant { font-size: 12px; }
+.fba-result-stock { font-size: 12px; color: #6c868e; white-space: nowrap; text-align: right; }
+.fba-result-stock strong { display: block; font-size: 15px; color: #363a41; }
+.fba-results-empty { padding: 12px; font-size: 13px; color: #6c868e; }
+
+/* ---------- Widget « stock actuel → stock après » ---------- */
 .fba-delta-quantity {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
-  margin-bottom: 6px;
+  font-size: 16px;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
 }
 .fba-delta-quantity .initial-quantity { color: #363a41; font-weight: 600; }
-.fba-delta-quantity .quantity-update { display: inline-flex; align-items: center; gap: 6px; color: #bbcdd2; }
-.fba-delta-quantity .quantity-update .fba-arrow { font-size: 18px; line-height: 1; }
-.fba-delta-quantity .quantity-update .new-quantity { color: #bbcdd2; }
+.fba-delta-quantity .quantity-update { display: inline-flex; align-items: center; gap: 8px; color: #bbcdd2; }
+.fba-delta-quantity .fba-arrow { font-size: 20px; line-height: 1; }
+.fba-delta-quantity .new-quantity { color: #bbcdd2; font-weight: 600; }
 .fba-delta-quantity .quantity-update.quantity-modified { color: #25b9d7; }
 .fba-delta-quantity .quantity-update.quantity-modified .new-quantity {
   color: #fff;
   background: #25b9d7;
   border-radius: 4px;
-  padding: 1px 8px;
-  font-weight: 600;
+  padding: 1px 9px;
 }
 .fba-delta-quantity .new-quantity.fba-negative,
-.fba-delta-quantity .quantity-update.quantity-modified .new-quantity.fba-negative { background: #f54c3e; color: #fff; }
+.fba-delta-quantity .quantity-update.quantity-modified .new-quantity.fba-negative { background: #f54c3e; color: #fff; border-radius: 4px; padding: 1px 9px; }
 .fba-delta-badge { font-size: 12px; color: #6c868e; }
 
-.fba-delta-container label { display: block; font-size: 11px; font-weight: normal; color: #6c868e; margin-bottom: 2px; }
-.fba-delta-container .fba-delta-input { width: 110px; }
+.fba-delta-container label { display: block; font-size: 11px; font-weight: 400; color: #6c868e; margin-bottom: 3px; padding: 0; text-align: left; }
+.fba-delta-container .fba-delta-input { width: 120px !important; max-width: 120px; display: inline-block; height: 32px; font-variant-numeric: tabular-nums; }
 
-.fba-shipment-form .panel-footer { overflow: hidden; }
-.fba-unresolved-msg { display: inline-block; margin-top: 18px; margin-left: 15px; }
-.fba-unresolved-msg[hidden] { display: none; }
-
-.fba-map-search { margin-bottom: 10px; }
-.fba-inline-form { display: inline; }
-
-/* Ligne ignorée : pas de widget, simple mention */
-.fba-ignored-note { display: none; color: #6c868e; }
+.fba-ignored-note { display: none; font-size: 13px; color: #8a9ba1; font-style: italic; }
+.fba-ignored-note.fba-show { display: inline; }
 .fba-line.fba-ignored .fba-delta { display: none; }
 .fba-line.fba-ignored .fba-ignored-note { display: inline; }
+
+/* ---------- Pied de page ---------- */
+.fba-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid #e9ecef;
+  margin-top: -1px;
+}
+.fba-footer-right { display: flex; align-items: center; gap: 16px; }
+.fba-unresolved-msg { font-size: 13px; color: #c0392b; }
+.fba-unresolved-msg[hidden] { display: none; }
+
+/* ---------- Import ---------- */
+.fba-upload { display: flex; align-items: stretch; gap: 16px; margin-bottom: 16px; }
+.fba-dropzone {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 26px;
+  border: 2px dashed #bbcdd2;
+  border-radius: 8px;
+  background: #fafbfc;
+  cursor: pointer;
+  font-weight: 400;
+  margin: 0;
+  transition: border-color .15s, background .15s;
+}
+.fba-dropzone:hover, .fba-dropzone.fba-dragover { border-color: #25b9d7; background: #f4fbfd; }
+.fba-dropzone i { font-size: 28px; color: #25b9d7; }
+.fba-dropzone-title { font-size: 15px; font-weight: 600; color: #363a41; }
+.fba-dropzone-hint { font-size: 12px; color: #6c868e; }
+.fba-dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.fba-upload .btn-lg { align-self: center; }
+
+.fba-search-form { min-width: 260px; }
+.fba-inline-form { display: inline; }
+.fba-result-info .fba-ref { display: inline-block; margin-top: 3px; }
+.fba-result-info .fba-product-name { display: block; font-size: 13px; }
+.fba-line.fba-ignored .js-fba-ignore { display: none; }
+.fba-upload .fba-dropzone { display: flex !important; flex-direction: column !important; text-align: center; }
+.fba-dropzone > span { display: block; }
+.fba-maps .fba-qty { font-size: 16px; }

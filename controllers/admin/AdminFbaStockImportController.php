@@ -314,7 +314,24 @@ class AdminFbaStockImportController extends ModuleAdminController
         ));
         $this->repository->saveSkuMap($line['sku'], $mapping['id_product'], $mapping['id_product_attribute'], $mapping['ignored']);
 
-        $this->jsonResponse(array('ok' => true, 'product' => $mapping['product'], 'ignored' => $mapping['ignored']));
+        $this->jsonResponse(array(
+            'ok' => true,
+            'product' => $mapping['product'],
+            'ignored' => $mapping['ignored'],
+            'html' => $this->renderProductHtml($mapping, FbaSkuMatcher::SOURCE_MANUAL),
+        ));
+    }
+
+    private function renderProductHtml(array $mapping, $source)
+    {
+        $this->context->smarty->assign(array(
+            'p' => $mapping['product'],
+            'ignored' => $mapping['ignored'],
+            'source' => $source,
+            'url' => $mapping['product'] ? $this->productUrl((int) $mapping['id_product']) : '',
+        ));
+
+        return $this->fetchTpl('_product.tpl');
     }
 
     /**
@@ -332,7 +349,12 @@ class AdminFbaStockImportController extends ModuleAdminController
         }
         $this->repository->saveSkuMap($sku, $mapping['id_product'], $mapping['id_product_attribute'], $mapping['ignored']);
 
-        $this->jsonResponse(array('ok' => true, 'product' => $mapping['product'], 'ignored' => $mapping['ignored']));
+        $this->jsonResponse(array(
+            'ok' => true,
+            'product' => $mapping['product'],
+            'ignored' => $mapping['ignored'],
+            'html' => $this->renderProductHtml($mapping, ''),
+        ));
     }
 
     private function readMappingFromRequest()
@@ -420,6 +442,7 @@ class AdminFbaStockImportController extends ModuleAdminController
         $isDraft = $shipment['status'] === FbaShipmentRepository::STATUS_DRAFT;
         $lines = array();
         $unresolved = 0;
+        $stats = array('matched' => 0, 'ignored' => 0, 'to_remove' => 0);
         $postedDeltas = Tools::getValue('delta');
 
         foreach ($this->repository->getLines($id) as $line) {
@@ -435,6 +458,12 @@ class AdminFbaStockImportController extends ModuleAdminController
             $line['delta_input'] = (is_array($postedDeltas) && isset($postedDeltas[$lineId]))
                 ? (int) $postedDeltas[$lineId]
                 : -(int) $line['quantity'];
+            if ($line['ignored']) {
+                ++$stats['ignored'];
+            } elseif ($product) {
+                ++$stats['matched'];
+                $stats['to_remove'] -= $line['delta_input'];
+            }
             $lines[] = $line;
         }
 
@@ -443,6 +472,7 @@ class AdminFbaStockImportController extends ModuleAdminController
             'fba_lines' => $lines,
             'fba_is_draft' => $isDraft,
             'fba_unresolved' => $unresolved,
+            'fba_stats' => $stats,
         ));
 
         return $this->fetchTpl('shipment.tpl');
@@ -477,6 +507,7 @@ class AdminFbaStockImportController extends ModuleAdminController
         $maps = array();
         foreach ($this->repository->listSkuMaps($search) as $map) {
             $map['product'] = $map['ignored'] ? null : $this->matcher->describe((int) $map['id_product'], (int) $map['id_product_attribute'], $this->idLang(), $this->idShop());
+            $map['product_url'] = $map['product'] ? $this->productUrl((int) $map['id_product']) : '';
             $maps[] = $map;
         }
         $this->context->smarty->assign(array(
