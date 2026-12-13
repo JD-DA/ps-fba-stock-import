@@ -1,5 +1,7 @@
 # Import des expéditions FBA pour PrestaShop
 
+[![CI](https://github.com/JD-DA/ps-fba-stock-import/actions/workflows/ci.yml/badge.svg)](https://github.com/JD-DA/ps-fba-stock-import/actions/workflows/ci.yml)
+
 Module PrestaShop (1.7, 8 et 9) qui retire du stock de la boutique les quantités envoyées chez Amazon FBA, à partir du fichier d'expédition téléchargé depuis Seller Central.
 
 ## État d'avancement
@@ -47,6 +49,18 @@ Les SKU en double sont additionnés, et un avertissement s'affiche si le total l
 ```
 
 Puis, dans le back-office : **Modules > Gestionnaire de modules > Installer un module**, et choisir le zip. La page se trouve ensuite dans **Catalogue > Import expédition FBA**.
+
+## Intégration continue
+
+Le workflow `.github/workflows/ci.yml` s'exécute à chaque push et pull request :
+
+- syntaxe PHP et tests du lecteur sous PHP 7.1, 7.4, 8.1 et 8.3, syntaxe JavaScript ;
+- installation réelle du module sur PrestaShop 1.7.8, 8.2 et 9.0 (Docker), tests d'intégration
+  (`tests/ci/smoke.php`), puis désinstallation et réinstallation ;
+- construction du zip, disponible en artefact.
+
+Pour publier une version : mettre à jour `$this->version` dans `fbastockimport.php`, puis pousser un tag
+`vX.Y.Z` identique. Le zip est alors joint automatiquement à la release GitHub.
 
 ## Tests
 

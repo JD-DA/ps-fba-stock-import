@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Contrôles PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 7.1 : minimum de PrestaShop 1.7 ; 8.1 : PrestaShop 9 ; 8.3 : dernière version supportée par PS 8/9
+        php: ['7.1', '7.4', '8.1', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring
+          coverage: none
+      - name: Syntaxe PHP
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+      - name: Tests du lecteur de fichiers FBA
+        run: php tests/ParserTest.php
+
+  js:
+    name: Syntaxe JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --check views/js/admin.js
+
+  prestashop:
+    name: Installation sur PrestaShop ${{ matrix.ps }}
+    needs: [checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        ps: ['1.7.8.11', '8.2', '9.0']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Démarrer MariaDB et PrestaShop
+        run: |
+          chmod -R a+rwX "$GITHUB_WORKSPACE"
+          docker network create psnet
+          docker run -d --name db --network psnet -e MYSQL_ROOT_PASSWORD=admin -e MYSQL_DATABASE=prestashop mariadb:10.11
+          for i in $(seq 1 30); do docker exec db mariadb -padmin -e 'select 1' >/dev/null 2>&1 && break; sleep 2; done
+          docker run -d --name ps --network psnet -p 8080:80 \
+            -e DB_SERVER=db -e DB_PASSWD=admin -e DB_NAME=prestashop \
+            -e PS_INSTALL_AUTO=1 -e PS_DOMAIN=localhost:8080 \
+            -e PS_FOLDER_ADMIN=admin-dev -e PS_FOLDER_INSTALL=install-dev \
+            -e ADMIN_MAIL=demo@example.com -e ADMIN_PASSWD=prestashop_demo \
+            -e PS_LANGUAGE=fr -e PS_COUNTRY=FR \
+            -v "$GITHUB_WORKSPACE:/var/www/html/modules/fbastockimport" \
+            prestashop/prestashop:${{ matrix.ps }}
+      - name: Attendre la fin de l'installation de PrestaShop
+        run: |
+          for i in $(seq 1 120); do
+            if docker logs ps 2>&1 | grep -q 'apache2 -D FOREGROUND'; then echo "PrestaShop prêt"; exit 0; fi
+            if docker logs ps 2>&1 | grep -qE '^Errors|Exception'; then docker logs ps 2>&1 | tail -40; exit 1; fi
+            sleep 5
+          done
+          docker logs ps 2>&1 | tail -40; exit 1
+      - name: Installer le module
+        run: docker exec -u www-data ps php /var/www/html/bin/console prestashop:module install fbastockimport
+      - name: Tests d'intégration
+        run: docker exec -u www-data ps php /var/www/html/modules/fbastockimport/tests/ci/smoke.php
+      - name: Désinstaller puis réinstaller
+        run: |
+          docker exec -u www-data ps php /var/www/html/bin/console prestashop:module uninstall fbastockimport
+          docker exec -u www-data ps php /var/www/html/bin/console prestashop:module install fbastockimport
+          docker exec -u www-data ps php /var/www/html/modules/fbastockimport/tests/ci/smoke.php
+      - name: Page d'administration accessible
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080/admin-dev/index.php?controller=AdminFbaStockImport")
+          echo "HTTP $code"
+          test "$code" = "200" -o "$code" = "302"
+      - name: Journaux PrestaShop
+        if: failure()
+        run: |
+          docker logs ps 2>&1 | tail -80
+          docker exec ps sh -c 'tail -n 80 /var/www/html/var/logs/*.log' || true
+
+  build:
+    name: Zip du module
+    needs: [checks, js]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier la version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(grep -oP "this->version = '\K[^']+" fbastockimport.php)
+          test "v$version" = "${GITHUB_REF_NAME}" || { echo "Le tag ${GITHUB_REF_NAME} ne correspond pas à la version $version du module"; exit 1; }
+      - name: Construire le zip
+        run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fbastockimport
+          path: build/fbastockimport.zip
+      - name: Publier la release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/fbastockimport.zip
+          generate_release_notes: true
