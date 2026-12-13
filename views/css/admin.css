@@ -309,3 +309,4 @@
 .fba-upload .fba-dropzone { display: flex !important; flex-direction: column !important; text-align: center; }
 .fba-dropzone > span { display: block; }
 .fba-maps .fba-qty { font-size: 16px; }
+.fba-nav a, .fba-nav a:hover { text-decoration: none !important; }

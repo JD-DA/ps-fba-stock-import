@@ -158,7 +158,7 @@ class AdminFbaStockImportController extends ModuleAdminController
             $this->flash('error', sprintf(
                 $this->t('L\'expédition %s a déjà été importée le %s : le stock n\'a pas été modifié une seconde fois.'),
                 $ref,
-                Tools::displayDate($existing['date_validated'] ?: $existing['date_add'], null, true)
+                $this->formatDateTime($existing['date_validated'] ?: $existing['date_add'])
             ));
             Tools::redirectAdmin($this->url(array('view' => 'shipment', 'id_shipment' => $existing['id_fbastock_shipment'])));
         }
@@ -248,6 +248,18 @@ class AdminFbaStockImportController extends ModuleAdminController
             $removed
         ));
         Tools::redirectAdmin($this->url(array('view' => 'shipment', 'id_shipment' => $idShipment)));
+    }
+
+    /**
+     * Tools::displayDate() a changé de signature en PrestaShop 8.
+     */
+    private function formatDateTime($date)
+    {
+        if (version_compare(_PS_VERSION_, '8.0.0', '>=')) {
+            return Tools::displayDate($date, true);
+        }
+
+        return Tools::displayDate($date, null, true);
     }
 
     private function findLastMovement($idProduct, $idAttr, $idShop, $idReason)

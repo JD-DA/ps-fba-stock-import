@@ -7,7 +7,7 @@ Module PrestaShop (1.7, 8 et 9) qui retire du stock de la boutique les quantité
 - [x] **Étape 1** : socle du module, lecture des fichiers CSV/TSV, page d'import avec aperçu
 - [x] **Étape 2** : correspondance des SKU avec les références produits, mémoire des associations
 - [x] **Étape 3** : écran de validation, mouvements de stock, historique, protection contre le double import
-- [ ] **Étape 4** : tests sur PrestaShop 1.7, 8 et 9, zip de livraison et notice
+- [x] **Étape 4** : testé sur PrestaShop 1.7.8.11, 8.2.x et 9.0.2, zip de livraison et [notice](docs/notice.md)
 
 ## Fonctionnement
 

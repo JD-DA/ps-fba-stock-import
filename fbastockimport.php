@@ -26,7 +26,7 @@ class FbaStockImport extends Module
     {
         $this->name = 'fbastockimport';
         $this->tab = 'quick_bulk_update';
-        $this->version = '0.2.0';
+        $this->version = '1.0.0';
         $this->author = 'Jean-Daniel';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -74,6 +74,18 @@ class FbaStockImport extends Module
         }
 
         $db = Db::getInstance();
+
+        // Réinstallation : on réutilise le motif créé précédemment plutôt que d'en créer un second.
+        $existing = (int) $db->getValue(
+            'SELECT r.id_stock_mvt_reason FROM `' . _DB_PREFIX_ . 'stock_mvt_reason` r
+             INNER JOIN `' . _DB_PREFIX_ . 'stock_mvt_reason_lang` rl ON rl.id_stock_mvt_reason = r.id_stock_mvt_reason
+             WHERE r.deleted = 0 AND r.sign = -1 AND rl.name IN (\'Envoi Amazon FBA\', \'Amazon FBA shipment\')
+             ORDER BY r.id_stock_mvt_reason'
+        );
+        if ($existing) {
+            return Configuration::updateGlobalValue(self::CONF_MVT_REASON, $existing);
+        }
+
         $now = date('Y-m-d H:i:s');
         if (!$db->insert('stock_mvt_reason', array(
             'sign' => -1,
