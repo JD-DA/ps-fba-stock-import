@@ -5,9 +5,29 @@ Module PrestaShop (1.7, 8 et 9) qui retire du stock de la boutique les quantité
 ## État d'avancement
 
 - [x] **Étape 1** : socle du module, lecture des fichiers CSV/TSV, page d'import avec aperçu
-- [ ] **Étape 2** : correspondance des SKU avec les références produits, mémoire des associations
-- [ ] **Étape 3** : écran de validation, retrait du stock, historique, protection contre le double import
+- [x] **Étape 2** : correspondance des SKU avec les références produits, mémoire des associations
+- [x] **Étape 3** : écran de validation, mouvements de stock, historique, protection contre le double import
 - [ ] **Étape 4** : tests sur PrestaShop 1.7, 8 et 9, zip de livraison et notice
+
+## Fonctionnement
+
+La page **Catalogue > Expéditions FBA** a trois onglets :
+
+1. **Nouvel import** : envoi du fichier. Une expédition « à valider » est créée, le stock n'est pas encore touché.
+2. **Historique des expéditions** : toutes les expéditions, à valider ou validées, avec leur détail.
+3. **Associations SKU** : les correspondances SKU Amazon → produit mémorisées, modifiables à tout moment.
+
+Pour chaque SKU, le produit est cherché dans cet ordre : association mémorisée, référence de déclinaison,
+référence de produit sans déclinaison, puis EAN13. Un SKU introuvable (ou ambigu) doit être associé à la main
+(recherche par nom, référence ou EAN) ou ignoré ; le choix est mémorisé pour les imports suivants.
+Toute association peut être changée sur l'écran de l'expédition, par exemple si le produit n'est plus disponible.
+
+Chaque ligne affiche le même widget que la fiche produit : stock actuel → stock après, et un champ
+« Ajouter ou retirer des articles » prérempli avec la quantité expédiée (modifiable).
+
+À la validation, chaque ligne est enregistrée comme **mouvement de stock** avec le motif « Envoi Amazon FBA »
+(visible dans Catalogue > Stocks > Mouvements), et le numéro du mouvement est rattaché à la ligne de l'expédition.
+Une expédition déjà validée ne peut pas être importée une seconde fois.
 
 ## Formats acceptés
 
