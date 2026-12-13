@@ -13,6 +13,16 @@ if (!defined('_PS_ADMIN_DIR_')) {
 }
 require $root . '/config/config.inc.php';
 
+// Les mouvements de stock passent par le conteneur Symfony, absent en ligne de commande :
+// on démarre le noyau comme le fait le back-office.
+global $kernel;
+if (!$kernel) {
+    $kernelClass = file_exists($root . '/app/AdminKernel.php') ? 'AdminKernel' : 'AppKernel';
+    require_once $root . '/app/' . $kernelClass . '.php';
+    $kernel = new $kernelClass('prod', false);
+    $kernel->boot();
+}
+
 $failures = 0;
 function check($cond, $label)
 {
@@ -77,7 +87,10 @@ check($d && $d['name'] !== '' && $d['image'] !== '', 'description du produit ave
 
 // Retrait du stock avec mouvement
 Context::getContext()->employee = new Employee(1);
+$lastMvt = (int) $db->getValue("SELECT IFNULL(MAX(id_stock_mvt), 0) FROM `{$p}stock_mvt`");
 $idShop = (int) Configuration::get('PS_SHOP_DEFAULT');
+Shop::setContext(Shop::CONTEXT_SHOP, $idShop);
+Context::getContext()->shop = new Shop($idShop);
 StockAvailable::setQuantity($idProduct, 0, 100, $idShop, false);
 StockAvailable::updateQuantity($idProduct, 0, -30, $idShop, true, array(
     'id_stock_mvt_reason' => $idReason,
@@ -86,7 +99,7 @@ StockAvailable::updateQuantity($idProduct, 0, -30, $idShop, true, array(
 check((int) StockAvailable::getQuantityAvailableByProduct($idProduct, 0, $idShop) === 70, 'stock passé de 100 à 70');
 $idStock = (int) StockAvailable::getStockAvailableIdByProductId($idProduct, 0, $idShop);
 $mvt = $db->getRow(
-    "SELECT * FROM `{$p}stock_mvt` WHERE id_stock = {$idStock} AND id_stock_mvt_reason = {$idReason} ORDER BY id_stock_mvt DESC"
+    "SELECT * FROM `{$p}stock_mvt` WHERE id_stock = {$idStock} AND id_stock_mvt_reason = {$idReason} AND id_stock_mvt > {$lastMvt} ORDER BY id_stock_mvt DESC"
 );
 check($mvt && (int) $mvt['physical_quantity'] === 30 && (int) $mvt['sign'] === -1, 'mouvement « Envoi Amazon FBA » de -30 enregistré');
 
