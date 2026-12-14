@@ -26,7 +26,7 @@ class FbaStockImport extends Module
     {
         $this->name = 'fbastockimport';
         $this->tab = 'quick_bulk_update';
-        $this->version = '1.0.0';
+        $this->version = '1.1.0';
         $this->author = 'Jean-Daniel';
         $this->need_instance = 0;
         $this->bootstrap = true;

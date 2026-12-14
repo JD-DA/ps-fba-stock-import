@@ -406,6 +406,7 @@ class AdminFbaStockImportController extends ModuleAdminController
                 'import' => $this->url(),
                 'history' => $this->url(array('view' => 'history')),
                 'mappings' => $this->url(array('view' => 'mappings')),
+                'help' => $this->url(array('view' => 'help')),
                 'ajax' => $this->url(array('ajax' => 1)),
                 'base' => $this->url(),
             ),
@@ -420,6 +421,10 @@ class AdminFbaStockImportController extends ModuleAdminController
                 break;
             case 'mappings':
                 $content = $this->renderMappings();
+                break;
+            case 'help':
+                $this->context->smarty->assign('fba_help_img', $this->module->getPathUri() . 'views/img/help/');
+                $content = $this->fetchTpl('help.tpl');
                 break;
             default:
                 $content = $this->renderImport();

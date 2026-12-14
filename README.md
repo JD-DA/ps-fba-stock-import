@@ -10,14 +10,16 @@ Module PrestaShop (1.7, 8 et 9) qui retire du stock de la boutique les quantité
 - [x] **Étape 2** : correspondance des SKU avec les références produits, mémoire des associations
 - [x] **Étape 3** : écran de validation, mouvements de stock, historique, protection contre le double import
 - [x] **Étape 4** : testé sur PrestaShop 1.7.8.11, 8.2.x et 9.0.2, zip de livraison et [notice](docs/notice.md)
+- [x] **1.1.0** : onglet **Aide** dans le module (étapes illustrées, boutons, FAQ) et la même aide en [.docx](docs/aide-expeditions-fba.docx) importable dans Outline
 
 ## Fonctionnement
 
-La page **Catalogue > Expéditions FBA** a trois onglets :
+La page **Catalogue > Expéditions FBA** a quatre onglets :
 
 1. **Nouvel import** : envoi du fichier. Une expédition « à valider » est créée, le stock n'est pas encore touché.
 2. **Historique des expéditions** : toutes les expéditions, à valider ou validées, avec leur détail.
 3. **Associations SKU** : les correspondances SKU Amazon → produit mémorisées, modifiables à tout moment.
+4. **Aide** : mode d'emploi illustré et questions fréquentes.
 
 Pour chaque SKU, le produit est cherché dans cet ordre : association mémorisée, référence de déclinaison,
 référence de produit sans déclinaison, puis EAN13. Un SKU introuvable (ou ambigu) doit être associé à la main
@@ -48,7 +50,13 @@ Les SKU en double sont additionnés, et un avertissement s'affiche si le total l
 ./build.sh   # crée build/fbastockimport.zip
 ```
 
-Puis, dans le back-office : **Modules > Gestionnaire de modules > Installer un module**, et choisir le zip. La page se trouve ensuite dans **Catalogue > Import expédition FBA**.
+Puis, dans le back-office : **Modules > Gestionnaire de modules > Installer un module**, et choisir le zip. La page se trouve ensuite dans **Catalogue > Expéditions FBA**.
+
+## Documentation
+
+L'aide a une source unique, `tools/help_content.py`. La commande `python3 tools/build_help.py`
+(python-docx requis) régénère à la fois `views/templates/admin/help.tpl` (onglet Aide) et
+`docs/aide-expeditions-fba.docx`. Les captures sont dans `views/img/help/`.
 
 ## Intégration continue
 

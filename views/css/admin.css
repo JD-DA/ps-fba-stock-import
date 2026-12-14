@@ -310,3 +310,73 @@
 .fba-dropzone > span { display: block; }
 .fba-maps .fba-qty { font-size: 16px; }
 .fba-nav a, .fba-nav a:hover { text-decoration: none !important; }
+
+/* ---------- Aide ---------- */
+
+.fba-help-layout { display: flex; gap: 32px; align-items: flex-start; }
+.fba-help-toc {
+  flex: 0 0 230px;
+  position: sticky;
+  top: 140px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+.fba-help-toc ul { list-style: none; margin: 6px 0 0; padding-left: 0; font-size: 13px; line-height: 1.9; }
+.fba-help-toc a { color: #363a41; text-decoration: none !important; }
+.fba-help-toc a:hover { color: #25b9d7; text-decoration: none; }
+.fba-help-content { flex: 1; min-width: 0; max-width: 980px; font-size: 14px; color: #363a41; line-height: 1.6; }
+.fba-help-content p { margin: 0 0 12px; }
+.fba-help-h2 {
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  color: #363a41 !important;
+  margin: 36px 0 12px !important;
+  padding: 0 0 8px !important;
+  border-bottom: 2px solid #e9ecef;
+  scroll-margin-top: 140px;
+  text-transform: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  font-family: inherit !important;
+  height: auto !important;
+  line-height: 1.3 !important;
+}
+.fba-help-content > .fba-help-h2:first-child { margin-top: 0 !important; }
+.fba-help-h3 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; color: #363a41; }
+.fba-help-steps, .fba-help-list { margin: 0 0 14px; padding-left: 22px; }
+.fba-help-steps li, .fba-help-list li { margin-bottom: 6px; }
+.fba-help-figure { margin: 8px 0 22px; }
+.fba-help-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #dfe3e6;
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+}
+.fba-help-figure figcaption { font-size: 12px; color: #6c868e; margin-top: 6px; font-style: italic; }
+.fba-help-table { width: 100%; border-collapse: collapse; margin: 4px 0 20px; font-size: 13px; }
+.fba-help-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #6c868e;
+  padding: 8px 12px;
+  border-bottom: 2px solid #e9ecef;
+}
+.fba-help-table td { padding: 9px 12px; border-bottom: 1px solid #eef0f1; vertical-align: top; }
+.fba-help-table td:first-child { white-space: nowrap; }
+.fba-help-faq details { border: 1px solid #e9ecef; border-radius: 6px; margin-bottom: 8px; background: #fff; }
+.fba-help-faq summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; }
+.fba-help-faq summary::-webkit-details-marker { display: none; }
+.fba-help-faq summary::before { content: "+"; display: inline-block; width: 18px; color: #25b9d7; font-weight: 700; }
+.fba-help-faq details[open] summary::before { content: "–"; }
+.fba-help-faq details p { padding: 0 16px 12px 34px; margin: 0; color: #4a5a60; }
+@media (max-width: 1100px) {
+  .fba-help-layout { flex-direction: column; }
+  .fba-help-toc { position: static; flex: none; width: 100%; }
+}
